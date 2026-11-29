@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 from convoviz.export import load_json
 from convoviz.model import Memory, MemoryFile, Project, ProjectDoc
-from convoviz.values import as_str, as_time
+from convoviz.values import as_list, as_str, as_time
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -48,7 +48,7 @@ def read_memory(source: ExportSource, diagnostics: Diagnostics) -> Memory | None
         summary = (as_str(item.get("conversations_memory")) or "").strip()
         files = tuple(
             MemoryFile(path, content, as_time(entry.get("updated_at")))
-            for entry in item.get("memory_files") or ()
+            for entry in as_list(item.get("memory_files"))
             if isinstance(entry, dict)
             and (path := as_str(entry.get("path")))
             and (content := as_str(entry.get("content")) or "").strip()
@@ -97,7 +97,7 @@ def _project(item: dict[str, Any], diagnostics: Diagnostics) -> Project | None:
             content,
             as_time(doc.get("created_at")),
         )
-        for doc in item.get("docs") or ()
+        for doc in as_list(item.get("docs"))
         if isinstance(doc, dict) and (content := as_str(doc.get("content")) or "").strip()
     )
     return Project(

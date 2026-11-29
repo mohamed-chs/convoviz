@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 from convoviz.diagnostics import Diagnostics
 from convoviz.export import iter_raw_conversations
 from convoviz.load import load_export
+from convoviz.values import as_list
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -171,7 +172,7 @@ class _ChatGPTCensus:
         c["author_roles"][_ident(author.get("role"))] += 1
         content = _obj(message.get("content"))
         c["content_types"][_ident(content.get("content_type"))] += 1
-        for part in content.get("parts") or []:
+        for part in as_list(content.get("parts")):
             if isinstance(part, dict):
                 c["part_types"][_ident(part.get("content_type"))] += 1
             else:
@@ -187,7 +188,7 @@ class _ChatGPTCensus:
             c["channels"][f"{_ident(author.get('role'))}:{_ident(message.get('channel'))}"] += 1
         meta = _obj(message.get("metadata"))
         c["metadata_keys"].update(_ident(k) for k in meta)
-        for ref in meta.get("content_references") or []:
+        for ref in as_list(meta.get("content_references")):
             if isinstance(ref, dict):
                 c["content_reference_types"][_ident(ref.get("type"))] += 1
 

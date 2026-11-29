@@ -435,6 +435,17 @@ def test_memory_in_both_layouts(tmp_path: Path) -> None:
     assert read_memory(_source(tmp_path, empty), Diagnostics()) is None
 
 
+def test_malformed_project_docs_and_memory_files_are_tolerated(tmp_path: Path) -> None:
+    source = _source(tmp_path, {"projects/a.json": claude_project(docs=True)})
+    (project,) = read_projects(source, Diagnostics())
+    assert project.docs == ()
+    memory = read_memory(
+        _source(tmp_path, {"memories/acc.json": claude_memory(memory_files=1)}), Diagnostics()
+    )
+    assert memory is not None
+    assert memory.files == ()
+
+
 def test_project_pages(tmp_path: Path) -> None:
     source = _source(tmp_path, {"projects/a.json": claude_project()})
     (project,) = read_projects(source, Diagnostics())

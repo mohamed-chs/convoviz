@@ -23,6 +23,11 @@ def as_dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def as_list(value: Any) -> list[Any]:
+    """The value if it is an array, else an empty one."""
+    return value if isinstance(value, list) else []
+
+
 def as_time(value: Any) -> datetime | None:
     """Parse epoch seconds, epoch milliseconds, or ISO-8601 strings."""
     if isinstance(value, bool) or value is None:
