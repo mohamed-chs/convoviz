@@ -8,6 +8,8 @@ versions follow [SemVer](https://semver.org).
 ### Fixed
 
 - Malformed thinking summaries in a Claude export no longer drop the whole message.
+- A malformed `docs` or `memory_files` field in a Claude export no longer aborts the run, and
+  `convoviz inspect` no longer crashes on malformed message parts or content references.
 
 ## 2.0.0 — 2026-11
 

@@ -61,6 +61,19 @@ def test_census_never_contains_content(tmp_path: Path, workdir: Path) -> None:
     assert "conversations-N.json" in report["files"]
 
 
+def test_census_tolerates_non_list_parts_and_references(tmp_path: Path, workdir: Path) -> None:
+    b = ConversationBuilder()
+    b.user("hi")
+    raw = b.build()
+    for node in raw["mapping"].values():
+        if message := node.get("message"):
+            message["content"]["parts"] = 1
+            message.setdefault("metadata", {})["content_references"] = True
+    report = census([ExportSource.open(write_export(tmp_path / "e.zip", [raw]), workdir)])
+    assert report["chatgpt"]["shape"]["messages"] >= 1
+    assert report["chatgpt"]["part_types"] == {}
+
+
 def test_normalize_member_name() -> None:
     assert normalize_member_name("conversations-012.json") == "conversations-N.json"
     assert normalize_member_name("file_00000000abc-My Taxes.dat") == "file_*.dat"
