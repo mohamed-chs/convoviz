@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 2.0.1 — 2026-11
+
 ### Fixed
 
 - Malformed thinking summaries in a Claude export no longer drop the whole message.
