@@ -12,10 +12,16 @@ from convoviz.markdown import (
     escape_html,
     fence_for,
     html_escaped,
+    link_url,
     map_prose,
     math_to_dollars,
     split_fenced,
 )
+
+
+def test_link_url_checks_parenthesis_order() -> None:
+    assert link_url("https://ex.example/a)b(c") == "https://ex.example/a%29b%28c"
+    assert link_url("https://ex.example/(a(b))") == "https://ex.example/(a(b))"
 
 
 def test_math_is_converted_outside_code_only() -> None:
