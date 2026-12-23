@@ -149,7 +149,15 @@ def escape_html(text: str) -> str:
 def link_url(url: str) -> str:
     """A URL that survives as a Markdown link destination."""
     url = url.strip().replace(" ", "%20").replace("<", "%3C").replace(">", "%3E")
-    if url.count("(") != url.count(")"):
+    depth = 0
+    for char in url:
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth < 0:
+                break
+    if depth:
         url = url.replace("(", "%28").replace(")", "%29")
     return url
 
