@@ -5,6 +5,10 @@ versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Markdown links now keep the full URL when a closing parenthesis comes before its opening one.
+
 ## 2.0.1 — 2026-11
 
 ### Fixed
