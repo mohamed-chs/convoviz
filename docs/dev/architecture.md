@@ -77,7 +77,7 @@ input paths ─► source.py ─► export.py ─► load.py ─┬─► chatgp
   file under `canvas/` or `artifacts/`.
 - Citations become footnotes numbered once per conversation, de-duplicated by
   URL.
-- `\( \)` / `\[ \]` become `$` / `$$`. `$5` is escaped. Raw HTML in user text is
+- `\( \)` / `\[ \]` become `$` / `$$`. `$5` is escaped, `$2^n$` is not. Raw HTML in user text is
   neutralized. Dangling code fences are closed.
 - Branches: at each fork point, alternatives are rendered (recursively) in a
   folded block before the active branch continues.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -32,6 +33,37 @@ def test_math_is_converted_outside_code_only() -> None:
 def test_currency_is_escaped() -> None:
     assert escape_currency("It costs $5 or $10.") == "It costs \\$5 or \\$10."
     assert escape_currency("Math $x$ stays, `$5` in code too") == "Math $x$ stays, `$5` in code too"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "So $2^n$ grows faster than $n^2$.",
+        "It is $10^{-3}$ m, or $0.001$ m.",
+        "| $2x + 3$ | $5$ |",
+        r"Speed: $3 \times 10^8 \text{ metres per second}$.",
+        r"$1 - \frac{\text{errors in {all} runs}}{2n}$",
+        r"$2 \sin x$, $0 < x \leq 1$, $5\%$",
+    ],
+)
+def test_formulas_starting_with_a_digit_are_kept(text: str) -> None:
+    assert escape_currency(text) == text
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("From $5-$10 to $20–$30M", r"From \$5-\$10 to \$20–\$30M"),
+        ("$5/$6, ($7) and **$8**", r"\$5/\$6, (\$7) and **\$8**"),
+        ("It was $5, now it is 3$ more", r"It was \$5, now it is 3$ more"),
+        ("| $5 | 10$ |", r"| \$5 | 10$ |"),
+        ("It was $5\nor 6$", "It was \\$5\nor 6$"),
+        ("Pay $5 for $2^n$ tries", r"Pay \$5 for $2^n$ tries"),
+        ("$5，现在3$。", r"\$5，现在3$。"),
+    ],
+)
+def test_prices_are_escaped(text: str, expected: str) -> None:
+    assert escape_currency(text) == expected
 
 
 def test_html_is_neutralized_in_prose() -> None:
