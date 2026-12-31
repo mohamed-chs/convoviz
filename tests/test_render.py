@@ -223,6 +223,15 @@ def test_attachments_link_through_resolver(options: RenderOptions) -> None:
     assert "[📎 a.pdf](../attachments/a.pdf)" in text
 
 
+def test_unmatched_backtick_does_not_span_paragraphs(options: RenderOptions) -> None:
+    b = ConversationBuilder()
+    b.user("One backtick: `\n \t\nIt costs $5. Print `$10`.")
+    b.assistant("One backtick: `\n\nUse \\(x\\), not `\\(y\\)`.")
+    text = _render(b.build(), options)
+    assert r"It costs \$5. Print `$10`." in text
+    assert r"Use $x$, not `\(y\)`." in text
+
+
 def test_message_count_counts_turns(options: RenderOptions) -> None:
     b = ConversationBuilder()
     b.user("q")

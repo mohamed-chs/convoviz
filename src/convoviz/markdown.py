@@ -11,7 +11,7 @@ import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 _FENCE_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
 _FENCE_LINE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$", re.MULTILINE)
@@ -63,7 +63,32 @@ def close_fences(text: str) -> str:
     return text.rstrip("\n") + "\n" + fence
 
 
-_INLINE_CODE_RE = re.compile(r"(`+)(.+?)(?<!`)\1(?!`)", re.DOTALL)
+_INLINE_MARKER_RE = re.compile(r"(?<!\\)(\\*)(`+)|\n[ \t\r]*\n")
+
+
+def _inline_code_spans(text: str) -> Iterator[tuple[int, int]]:
+    """Match whole backtick runs of equal length within a paragraph."""
+    # Look ahead to the nearest closer of each width without re-scanning the
+    # paragraph for every unmatched run. Backslashes are literal inside code,
+    # so an escape shortens a possible opener but never a closer.
+    closers: dict[int, int] = {}
+    pairs: list[tuple[int, int]] = []
+    for match in reversed(list(_INLINE_MARKER_RE.finditer(text))):
+        if match[2] is None:
+            closers.clear()
+            continue
+        width = len(match[2])
+        escaped = len(match[1]) % 2
+        end = closers.get(width - escaped)
+        if end is not None:
+            pairs.append((match.start(2) + escaped, end))
+        closers[width] = match.end()
+
+    position = 0
+    for start, end in reversed(pairs):
+        if start >= position:
+            yield start, end
+            position = end
 
 
 def map_prose(text: str, *transforms: Callable[[str], str]) -> str:
@@ -87,10 +112,10 @@ def map_prose(text: str, *transforms: Callable[[str], str]) -> str:
             out.append(apply(chunk))
             continue
         position = 0
-        for match in _INLINE_CODE_RE.finditer(chunk):
-            out.append(apply(chunk[position : match.start()]))
-            out.append(match.group(0))
-            position = match.end()
+        for start, end in _inline_code_spans(chunk):
+            out.append(apply(chunk[position:start]))
+            out.append(chunk[start:end])
+            position = end
         out.append(apply(chunk[position:]))
     return "".join(out)
 

@@ -5,6 +5,11 @@ versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Unmatched or escaped backticks no longer make Markdown conversion skip prices
+  and formulas in prose or rewrite them inside a later code span.
+
 ## 2.0.2 — 2026-12
 
 ### Fixed

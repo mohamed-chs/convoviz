@@ -34,6 +34,16 @@ def test_currency_is_escaped() -> None:
     assert escape_currency("Math $x$ stays, `$5` in code too") == "Math $x$ stays, `$5` in code too"
 
 
+def test_inline_code_uses_whole_backtick_runs() -> None:
+    assert escape_currency("Type `` for $5, then `$10`.") == r"Type `` for \$5, then `$10`."
+    assert escape_currency("``Outer `$5` and\n$10``.") == "``Outer `$5` and\n$10``."
+
+
+def test_escaped_backticks_only_affect_openers() -> None:
+    assert escape_currency(r"Type \` for $5, then `$10`.") == r"Type \` for \$5, then `$10`."
+    assert escape_currency(r"\\`$5\` and $10") == r"\\`$5\` and \$10"
+
+
 def test_html_is_neutralized_in_prose() -> None:
     assert escape_html("<script>x</script> 3 < 4") == "&lt;script>x&lt;/script> 3 < 4"
     assert escape_html("```html\n<b>\n```") == "```html\n<b>\n```"
