@@ -5,6 +5,10 @@ versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Formulas that start with a digit, such as `$2^n$`, are no longer escaped as if they were prices.
+
 ## 2.0.2 — 2026-12
 
 ### Fixed

@@ -116,16 +116,36 @@ def convert_math(text: str) -> str:
     return map_prose(text, math_to_dollars)
 
 
-_CURRENCY_RE = re.compile(r"(?<![\\$\w])\$(?=\d)")
+# A dollar sign before a digit, and what follows it up to a dollar sign that could close it.
+_CURRENCY_RE = re.compile(r"(?<![\\$\w])\$(?=\d)(?=((?:\\.|[^\\$\n])*)\$(?![\w$])|)")
+_LATEX_COMMAND_RE = re.compile(r"\\[A-Za-z]+")
+_LATEX_GROUP_RE = re.compile(r"\{[^{}]*\}")
+# A word of prose, the edge of a table cell, or CJK text.
+_NOT_MATH_RE = re.compile(r"\s[^\W\d_]{2,}|\s\||[\u3000-\ud7ff\uff00-\uffef]")
+
+
+def _is_formula(body: str) -> bool:
+    """Whether the text between two dollar signs is math, not prose between two prices."""
+    if body[-1] in " \t-\u2013\u2014+/=,(":
+        return False
+    body = _LATEX_COMMAND_RE.sub("", body)
+    while (shorter := _LATEX_GROUP_RE.sub("", body)) != body:
+        body = shorter
+    return _NOT_MATH_RE.search(body) is None
 
 
 def currency_escaped(segment: str) -> str:
     """Prose-level part of :func:`escape_currency`."""
-    return _CURRENCY_RE.sub(r"\\$", segment) if "$" in segment else segment
+    if "$" not in segment:
+        return segment
+    return _CURRENCY_RE.sub(lambda m: "$" if m[1] and _is_formula(m[1]) else r"\$", segment)
 
 
 def escape_currency(text: str) -> str:
-    """Escape ``$5``-style amounts so they don't open inline math in Obsidian."""
+    """Escape ``$5``-style amounts so they don't open inline math in Obsidian.
+
+    Formulas that start with a digit, such as ``$2^n$``, are left alone.
+    """
     if "$" not in text:
         return text
     return map_prose(text, currency_escaped)
