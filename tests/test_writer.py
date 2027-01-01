@@ -298,6 +298,25 @@ def test_deleted_note_stays_deleted_unless_forced(run) -> None:
     assert len(_notes(out)) == 2
 
 
+def test_deleted_note_keeps_its_path_across_partial_exports(run) -> None:
+    first = _conv("Trip", 1, "First answer")
+    second = _conv("Trip", 2, "Second answer")
+    _, out = run([first])
+    (out / _notes(out)[0]).unlink()
+
+    # A later export only contains the other conversation with the same date and title.
+    run([second])
+    report, _ = run([second])
+    assert report.total_notes == 1
+
+    # Restoring the first note must not remove the second one.
+    run([first], force=True)
+    assert len(_notes(out)) == 2
+    notes = [(out / path).read_text() for path in _notes(out)]
+    assert any("First answer" in note for note in notes)
+    assert any("Second answer" in note for note in notes)
+
+
 def test_note_in_obsidian_trash_counts_as_deleted(run) -> None:
     _, out = run([_conv()])
     trash = out / ".trash"

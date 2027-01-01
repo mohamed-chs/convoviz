@@ -320,9 +320,8 @@ class Writer:
 
     def _claimed_paths(self, conversations: list[Conversation]) -> dict[str, str]:
         """Assign each conversation a unique path, keeping existing notes where they are."""
-        taken: dict[str, str] = {
-            e.path.casefold(): cid for cid, e in self.state.entries.items() if not e.deleted
-        }
+        # Reusing a deleted note's path would make _reconcile treat it as restored.
+        taken = {e.path.casefold(): cid for cid, e in self.state.entries.items()}
         claimed: dict[str, str] = {}
         for conversation in conversations:
             entry = self.state.entries.get(conversation.id)
