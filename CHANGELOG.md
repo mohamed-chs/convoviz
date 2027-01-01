@@ -5,6 +5,11 @@ versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Restoring a deleted note no longer removes another chat with the same date and title
+  imported from a separate export.
+
 ## 2.0.2 — 2026-12
 
 ### Fixed
